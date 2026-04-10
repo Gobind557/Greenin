@@ -4,10 +4,10 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAppDispatch } from '../../../app/hooks'
 import { setSession } from '../../../app/uiSlice'
 import { Button } from '../../../components/ui/Button'
-import { Card } from '../../../components/ui/Card'
 import { Input } from '../../../components/ui/Input'
 import { toApiError } from '../../../lib/api'
 import type { AuthFormValues } from '../../../lib/types'
+import { AuthLayout } from '../components/AuthLayout'
 import { useLoginMutation } from '../authApi'
 
 function validate(values: AuthFormValues) {
@@ -47,23 +47,25 @@ export function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[var(--page-background)] p-4">
-      <Card className="w-full max-w-md p-8">
-        <div className="mb-8 text-center">
-          <p className="text-sm font-semibold uppercase tracking-[0.3em] text-[var(--color-primary)]">TaskFlow</p>
-          <h1 className="mt-3 text-3xl font-semibold text-[var(--color-text)]">Welcome back</h1>
-          <p className="mt-2 text-sm text-[var(--color-muted)]">Bring calm to every sprint with a greener, clearer workflow.</p>
-        </div>
-        <form className="space-y-4" onSubmit={onSubmit}>
-          <Input label="Email" name="email" type="email" value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} error={errors.email} />
-          <Input label="Password" name="password" type="password" value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} error={errors.password} />
-          {formError ? <p className="rounded-2xl bg-rose-50 px-4 py-3 text-sm text-rose-700">{formError}</p> : null}
-          <Button type="submit" fullWidth loading={state.isLoading}>Login</Button>
-        </form>
-        <p className="mt-6 text-center text-sm text-[var(--color-muted)]">
-          New here? <Link className="font-semibold text-[var(--color-primary)]" to="/register">Create an account</Link>
-        </p>
-      </Card>
-    </div>
+    <AuthLayout
+      eyebrow="TaskFlow"
+      title="Welcome back"
+      description="Bring calm to every sprint with a greener, clearer workflow."
+    >
+      <form className="space-y-4" onSubmit={onSubmit}>
+        <Input label="Email" name="email" type="email" value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} error={errors.email} />
+        <Input label="Password" name="password" type="password" value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} error={errors.password} />
+        {formError ? <p className="rounded-2xl bg-rose-50 px-4 py-3 text-sm text-rose-700">{formError}</p> : null}
+        <Button type="submit" fullWidth loading={state.isLoading}>Login</Button>
+      </form>
+      <div className="mt-5 rounded-2xl bg-[var(--color-bg)] p-4 text-sm text-[var(--color-muted)]">
+        <p className="font-semibold text-[var(--color-text)]">Demo credentials</p>
+        <p className="mt-2">Email: <span className="font-medium text-[var(--color-primary)]">demo@taskflow.com</span></p>
+        <p>Password: <span className="font-medium text-[var(--color-primary)]">password123</span></p>
+      </div>
+      <p className="mt-6 text-center text-sm text-[var(--color-muted)]">
+        New here? <Link className="font-semibold text-[var(--color-primary)]" to="/register">Create an account</Link>
+      </p>
+    </AuthLayout>
   )
 }

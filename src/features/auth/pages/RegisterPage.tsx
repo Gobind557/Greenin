@@ -4,10 +4,10 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useAppDispatch } from '../../../app/hooks'
 import { setSession } from '../../../app/uiSlice'
 import { Button } from '../../../components/ui/Button'
-import { Card } from '../../../components/ui/Card'
 import { Input } from '../../../components/ui/Input'
 import { toApiError } from '../../../lib/api'
 import type { AuthFormValues } from '../../../lib/types'
+import { AuthLayout } from '../components/AuthLayout'
 import { useRegisterMutation } from '../authApi'
 
 function validate(values: Required<AuthFormValues>) {
@@ -46,24 +46,21 @@ export function RegisterPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[var(--page-background)] p-4">
-      <Card className="w-full max-w-md p-8">
-        <div className="mb-8 text-center">
-          <p className="text-sm font-semibold uppercase tracking-[0.3em] text-[var(--color-primary)]">Greening India Tech</p>
-          <h1 className="mt-3 text-3xl font-semibold text-[var(--color-text)]">Create your workspace</h1>
-          <p className="mt-2 text-sm text-[var(--color-muted)]">Start organizing projects, assignees, and delivery dates in one clean flow.</p>
-        </div>
-        <form className="space-y-4" onSubmit={onSubmit}>
-          <Input label="Full name" name="name" value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} error={errors.name} />
-          <Input label="Email" name="email" type="email" value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} error={errors.email} />
-          <Input label="Password" name="password" type="password" value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} error={errors.password} />
-          {formError ? <p className="rounded-2xl bg-rose-50 px-4 py-3 text-sm text-rose-700">{formError}</p> : null}
-          <Button type="submit" fullWidth loading={state.isLoading}>Create account</Button>
-        </form>
-        <p className="mt-6 text-center text-sm text-[var(--color-muted)]">
-          Already have an account? <Link className="font-semibold text-[var(--color-primary)]" to="/login">Sign in</Link>
-        </p>
-      </Card>
-    </div>
+    <AuthLayout
+      eyebrow="Greening India Tech"
+      title="Create your workspace"
+      description="Start organizing projects, assignees, and delivery dates in one clean flow."
+    >
+      <form className="space-y-4" onSubmit={onSubmit}>
+        <Input label="Full name" name="name" value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} error={errors.name} />
+        <Input label="Email" name="email" type="email" value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} error={errors.email} />
+        <Input label="Password" name="password" type="password" value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} error={errors.password} />
+        {formError ? <p className="rounded-2xl bg-rose-50 px-4 py-3 text-sm text-rose-700">{formError}</p> : null}
+        <Button type="submit" fullWidth loading={state.isLoading}>Create account</Button>
+      </form>
+      <p className="mt-6 text-center text-sm text-[var(--color-muted)]">
+        Already have an account? <Link className="font-semibold text-[var(--color-primary)]" to="/login">Sign in</Link>
+      </p>
+    </AuthLayout>
   )
 }

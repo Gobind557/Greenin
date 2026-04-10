@@ -87,6 +87,27 @@ export function ProjectsPage() {
       </section>
 
       <section className="space-y-4">
+        {!isLoading && !isError && data ? (
+          <div className="grid gap-4 md:grid-cols-3">
+            <Card className="bg-white/85">
+              <p className="text-sm text-[var(--color-muted)]">Active projects</p>
+              <p className="mt-2 text-3xl font-semibold text-[var(--color-text)]">{data.filter((project) => project.status === 'active').length}</p>
+            </Card>
+            <Card className="bg-white/85">
+              <p className="text-sm text-[var(--color-muted)]">Open tasks</p>
+              <p className="mt-2 text-3xl font-semibold text-[var(--color-text)]">{data.reduce((sum, project) => sum + (project.taskCount - project.completedTaskCount), 0)}</p>
+            </Card>
+            <Card className="bg-white/85">
+              <p className="text-sm text-[var(--color-muted)]">Completion rate</p>
+              <p className="mt-2 text-3xl font-semibold text-[var(--color-text)]">
+                {data.reduce((sum, project) => sum + project.taskCount, 0) === 0
+                  ? '0%'
+                  : `${Math.round((data.reduce((sum, project) => sum + project.completedTaskCount, 0) / data.reduce((sum, project) => sum + project.taskCount, 0)) * 100)}%`}
+              </p>
+            </Card>
+          </div>
+        ) : null}
+
         <div className="flex items-center justify-between">
           <div>
             <h2 className="text-2xl font-semibold text-[var(--color-text)]">Projects</h2>
