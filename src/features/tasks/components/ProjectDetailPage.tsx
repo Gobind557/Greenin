@@ -1,4 +1,5 @@
 import { CheckCircle2, PencilLine, Plus, Trash2 } from 'lucide-react'
+import { useMemo, useState } from 'react'
 import { useParams } from 'react-router-dom'
 
 import { useAppDispatch } from '../../../app/hooks'
@@ -19,12 +20,19 @@ import { useDeleteTaskMutation, useGetProjectTasksQuery, useUpdateTaskStatusMuta
 export function ProjectDetailPage() {
   const dispatch = useAppDispatch()
   const { id: projectId = '' } = useParams()
+  const [today] = useState(() => Date.now())
   const projectQuery = useGetProjectByIdQuery(projectId)
   const taskQuery = useGetProjectTasksQuery(projectId)
   const [updateTaskStatus] = useUpdateTaskStatusMutation()
   const [deleteTask, deleteState] = useDeleteTaskMutation()
 
   const { filters, assignees, filteredTasks, setAssignee, setStatus } = useTaskFilters(taskQuery.data)
+  const boardSummary = useMemo(() => ({
+    total: filteredTasks.length,
+    done: filteredTasks.filter((task) => task.status === 'done').length,
+    highPriority: filteredTasks.filter((task) => task.priority === 'high').length,
+    overdue: filteredTasks.filter((task) => new Date(task.dueDate).getTime() < today && task.status !== 'done').length,
+  }), [filteredTasks, today])
 
   if (projectQuery.isLoading || taskQuery.isLoading) {
     return (
@@ -104,6 +112,25 @@ export function ProjectDetailPage() {
       </section>
 
       <section className="space-y-4">
+        <div className="grid gap-4 md:grid-cols-4">
+          <Card className="bg-white/85">
+            <p className="text-sm text-[var(--color-muted)]">Visible tasks</p>
+            <p className="mt-2 text-3xl font-semibold text-[var(--color-text)]">{boardSummary.total}</p>
+          </Card>
+          <Card className="bg-white/85">
+            <p className="text-sm text-[var(--color-muted)]">Done</p>
+            <p className="mt-2 text-3xl font-semibold text-[var(--color-text)]">{boardSummary.done}</p>
+          </Card>
+          <Card className="bg-white/85">
+            <p className="text-sm text-[var(--color-muted)]">High priority</p>
+            <p className="mt-2 text-3xl font-semibold text-[var(--color-text)]">{boardSummary.highPriority}</p>
+          </Card>
+          <Card className="bg-white/85">
+            <p className="text-sm text-[var(--color-muted)]">Overdue</p>
+            <p className="mt-2 text-3xl font-semibold text-[var(--color-text)]">{boardSummary.overdue}</p>
+          </Card>
+        </div>
+
         <div className="flex items-center justify-between">
           <div>
             <h2 className="text-2xl font-semibold text-[var(--color-text)]">Task board</h2>
@@ -150,7 +177,7 @@ export function ProjectDetailPage() {
                   <p className="text-xs text-[var(--color-muted)]">Updated {formatDate(task.updatedAt)}</p>
                   <div className="flex items-center gap-2">
                     <Button variant="ghost" onClick={() => dispatch(openTaskModal({ projectId, task }))}><PencilLine size={14} /> Edit</Button>
-                    <Button variant="danger" loading={deleteState.isLoading} onClick={() => deleteTask({ id: task.id, projectId })}><Trash2 size={14} /> Delete</Button>
+                    <Button variant="danger" loading={deleteState.isLoading && deleteState.originalArgs?.id === task.id} onClick={() => deleteTask({ id: task.id, projectId })}><Trash2 size={14} /> Delete</Button>
                   </div>
                 </div>
               </Card>
