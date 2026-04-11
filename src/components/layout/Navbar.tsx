@@ -4,7 +4,13 @@ import { useEffect, useState } from "react";
 import { useAppDispatch, useAppSelector } from "../../app/hooks";
 import { logout } from "../../app/uiSlice";
 import { Button } from "../ui/Button";
-import { getPreferredTheme, getStoredTheme, persistTheme, setDocumentTheme, type ThemeMode } from "../../lib/theme";
+import {
+  getPreferredTheme,
+  getStoredTheme,
+  persistTheme,
+  setDocumentTheme,
+  type ThemeMode,
+} from "../../lib/theme";
 
 type NavbarProps = {
   onOpenSidebar: () => void;
@@ -13,14 +19,17 @@ type NavbarProps = {
 export function Navbar({ onOpenSidebar }: NavbarProps) {
   const dispatch = useAppDispatch();
   const user = useAppSelector((state) => state.ui.user);
-  const [theme, setTheme] = useState<ThemeMode>(getStoredTheme() ?? getPreferredTheme());
+  const [theme, setTheme] = useState<ThemeMode>(
+    getStoredTheme() ?? getPreferredTheme(),
+  );
 
   useEffect(() => {
-    setDocumentTheme(theme)
-    persistTheme(theme)
-  }, [theme])
+    setDocumentTheme(theme);
+    persistTheme(theme);
+  }, [theme]);
 
-  const toggleTheme = () => setTheme((current) => (current === 'dark' ? 'light' : 'dark'))
+  const toggleTheme = () =>
+    setTheme((current) => (current === "dark" ? "light" : "dark"));
 
   return (
     <header className="sticky top-0 z-20 flex items-center justify-between gap-4 rounded-[28px] border border-[var(--color-border)] bg-[var(--color-card)]/88 px-5 py-5 shadow-[0_18px_45px_-36px_rgba(34,84,61,0.3)] backdrop-blur md:px-7">
@@ -48,11 +57,15 @@ export function Navbar({ onOpenSidebar }: NavbarProps) {
           variant="tertiary"
           className="px-3"
           onClick={toggleTheme}
-          aria-pressed={theme === 'dark'}
-          aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+          aria-pressed={theme === "dark"}
+          aria-label={
+            theme === "dark" ? "Switch to light mode" : "Switch to dark mode"
+          }
         >
-          {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
-          <span className="hidden sm:inline">{theme === 'dark' ? 'Light' : 'Dark'}</span>
+          {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
+          <span className="hidden sm:inline">
+            {theme === "dark" ? "Light" : "Dark"}
+          </span>
         </Button>
 
         <div className="hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] px-4 py-3 text-right md:block">
