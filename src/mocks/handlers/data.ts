@@ -18,7 +18,7 @@ export const validToken = "mock-jwt-token";
 
 export const defaultUser: User = {
   id: "user-1",
-  name: "Aarav Sharma",
+  name: " Sharma ji ",
   email: "test@example.com",
 };
 
@@ -35,7 +35,7 @@ export let projects: Project[] = loadFromStorage<Project[]>(PROJECTS_KEY) ?? [
     updatedAt: "2026-04-08T12:30:00.000Z",
     taskCount: 3,
     completedTaskCount: 1,
-    members: ["Aarav Sharma", "Priya Mehta", "Rohan Iyer"],
+    members: [" Sharma", "Priya ", "Rohan Iyer"],
   },
   {
     id: "project-2",
@@ -47,7 +47,7 @@ export let projects: Project[] = loadFromStorage<Project[]>(PROJECTS_KEY) ?? [
     updatedAt: "2026-04-09T10:15:00.000Z",
     taskCount: 2,
     completedTaskCount: 0,
-    members: ["Aarav Sharma", "Nisha Verma"],
+    members: [" Sharma", "Nisha Verma"],
   },
 ];
 
@@ -86,7 +86,7 @@ export let tasks: Task[] = loadFromStorage<Task[]>(TASKS_KEY) ?? [
       "Map task creation, status updates, and completion milestones for later product analytics.",
     status: "done",
     priority: "low",
-    assignee: "Aarav Sharma",
+    assignee: " Sharma",
     dueDate: "2026-04-09",
     createdAt: "2026-04-01T09:00:00.000Z",
     updatedAt: "2026-04-09T16:00:00.000Z",
@@ -112,7 +112,7 @@ export let tasks: Task[] = loadFromStorage<Task[]>(TASKS_KEY) ?? [
       "Validate information architecture and decision making flows before implementation starts.",
     status: "in_progress",
     priority: "medium",
-    assignee: "Aarav Sharma",
+    assignee: " Sharma",
     dueDate: "2026-04-17",
     createdAt: "2026-04-06T09:00:00.000Z",
     updatedAt: "2026-04-10T07:30:00.000Z",
