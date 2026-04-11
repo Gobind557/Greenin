@@ -4,14 +4,18 @@ import { useAppDispatch, useAppSelector } from '../../app/hooks'
 import { logout } from '../../app/uiSlice'
 import { Button } from '../ui/Button'
 
-export function Navbar() {
+type NavbarProps = {
+  onOpenSidebar: () => void
+}
+
+export function Navbar({ onOpenSidebar }: NavbarProps) {
   const dispatch = useAppDispatch()
   const user = useAppSelector((state) => state.ui.user)
 
   return (
     <header className="sticky top-0 z-20 flex items-center justify-between gap-4 rounded-[28px] border border-[var(--color-border)] bg-white/88 px-5 py-5 shadow-[0_18px_45px_-36px_rgba(34,84,61,0.3)] backdrop-blur md:px-7">
       <div className="flex items-center gap-3">
-        <button className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg)] p-3 text-[var(--color-primary)] lg:hidden" type="button" aria-label="Open navigation">
+        <button className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg)] p-3 text-[var(--color-primary)] lg:hidden" type="button" aria-label="Open navigation" onClick={onOpenSidebar}>
           <Menu size={18} />
         </button>
         <div className="space-y-1">

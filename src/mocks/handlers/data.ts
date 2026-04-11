@@ -1,5 +1,19 @@
 import type { Project, Task, User } from '../../lib/types'
 
+const PROJECTS_KEY = 'taskflow_projects'
+const TASKS_KEY = 'taskflow_tasks'
+
+function loadFromStorage<T>(key: string): T | null {
+  if (typeof window === 'undefined' || !window.localStorage) return null
+  const raw = window.localStorage.getItem(key)
+  return raw ? (JSON.parse(raw) as T) : null
+}
+
+function saveToStorage<T>(key: string, value: T) {
+  if (typeof window === 'undefined' || !window.localStorage) return
+  window.localStorage.setItem(key, JSON.stringify(value))
+}
+
 export const validToken = 'mock-jwt-token'
 
 export const defaultUser: User = {
@@ -10,7 +24,7 @@ export const defaultUser: User = {
 
 export let currentUser = { ...defaultUser }
 
-export let projects: Project[] = [
+export let projects: Project[] = loadFromStorage<Project[]>(PROJECTS_KEY) ?? [
   {
     id: 'project-1',
     name: 'Greening India Tech Launch',
@@ -35,7 +49,7 @@ export let projects: Project[] = [
   },
 ]
 
-export let tasks: Task[] = [
+export let tasks: Task[] = loadFromStorage<Task[]>(TASKS_KEY) ?? [
   {
     id: 'task-1',
     projectId: 'project-1',
@@ -104,8 +118,10 @@ export function setCurrentUser(nextUser: User) {
 
 export function setProjects(nextProjects: Project[]) {
   projects = nextProjects
+  saveToStorage(PROJECTS_KEY, projects)
 }
 
 export function setTasks(nextTasks: Task[]) {
   tasks = nextTasks
+  saveToStorage(TASKS_KEY, tasks)
 }

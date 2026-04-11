@@ -1,10 +1,15 @@
-import { CheckCircle2, ClipboardList, LayoutDashboard } from 'lucide-react'
+import { CheckCircle2, ClipboardList, LayoutDashboard, X } from 'lucide-react'
 import { Link, useLocation } from 'react-router-dom'
 
 import { useAppSelector } from '../../app/hooks'
 import { cn } from '../../lib/utils'
 
-export function Sidebar() {
+type SidebarProps = {
+  isOpen: boolean
+  onDismiss: () => void
+}
+
+export function Sidebar({ isOpen, onDismiss }: SidebarProps) {
   const location = useLocation()
   const currentProjectId = useAppSelector((state) => state.ui.currentProjectId)
 
@@ -24,15 +29,25 @@ export function Sidebar() {
   ]
 
   return (
-    <aside className="hidden w-72 shrink-0 rounded-[28px] border border-[var(--color-border)] bg-[linear-gradient(180deg,rgba(255,255,255,0.98),rgba(246,251,247,0.98))] p-6 shadow-[0_22px_60px_-38px_rgba(37,99,65,0.42)] lg:flex lg:flex-col">
-      <div className="mb-8 flex items-center gap-3">
-        <div className="rounded-2xl bg-[var(--color-primary)] p-3 text-white shadow-lg shadow-emerald-900/20">
-          <CheckCircle2 size={22} />
+    <aside
+      className={cn(
+        'rounded-[28px] border border-[var(--color-border)] bg-[linear-gradient(180deg,rgba(255,255,255,0.98),rgba(246,251,247,0.98))] p-6 shadow-[0_22px_60px_-38px_rgba(37,99,65,0.42)] lg:flex lg:flex-col lg:w-72',
+        isOpen ? 'fixed inset-y-0 left-0 z-30 w-[min(85vw,280px)]' : 'hidden',
+      )}
+    >
+      <div className="mb-8 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <div className="rounded-2xl bg-[var(--color-primary)] p-3 text-white shadow-lg shadow-emerald-900/20">
+            <CheckCircle2 size={22} />
+          </div>
+          <div>
+            <p className="text-lg font-semibold text-[var(--color-text)]">TaskFlow</p>
+            <p className="text-sm text-[var(--color-muted)]">Greening India Tech</p>
+          </div>
         </div>
-        <div>
-          <p className="text-lg font-semibold text-[var(--color-text)]">TaskFlow</p>
-          <p className="text-sm text-[var(--color-muted)]">Greening India Tech</p>
-        </div>
+        <button className="rounded-2xl border border-[var(--color-border)] bg-white p-2 text-[var(--color-primary)] lg:hidden" type="button" aria-label="Close navigation" onClick={onDismiss}>
+          <X size={18} />
+        </button>
       </div>
 
       <nav className="space-y-2">
@@ -40,6 +55,7 @@ export function Sidebar() {
           <Link
             key={label}
             to={to}
+            onClick={onDismiss}
             className={cn(
               'flex items-center gap-3 rounded-2xl border px-4 py-3 text-sm font-medium transition',
               isActive
@@ -52,7 +68,6 @@ export function Sidebar() {
           </Link>
         ))}
       </nav>
-
     </aside>
   )
 }
