@@ -60,9 +60,7 @@ MSW lets the frontend behave like it is integrated with a real backend without a
 ### Intentionally left out
 - real backend and persistence
 - migrations or database schema work
-- project creation/edit modal reuse beyond current needs
 - advanced accessibility polish like full keyboard trapping in the modal
-- a mobile sidebar drawer interaction for the navbar menu button
 
 ## 3. Running Locally
 Assumption: the reviewer has Docker and Docker Compose available, and nothing else installed.
@@ -243,10 +241,7 @@ Response:
 If I kept pushing this toward a fuller production implementation, I would focus on the following:
 
 - add automated tests for RTK Query services, route protection, and critical UI flows
-- persist the selected project and auth session more explicitly across tabs and reloads
 - add optimistic updates for project status changes, not just task updates
 - improve accessibility with keyboard focus trapping, ARIA announcements, and better screen reader labels
-- build a proper mobile sidebar drawer interaction for the navbar menu button
-- add a richer project management surface: edit project details, archive projects, and confirm destructive actions with a dedicated modal
-- create a small API collection or OpenAPI spec for the mocked endpoints
+- add a richer project management surface: archive projects, and confirm destructive actions with a dedicated modal
 - introduce visual regression checks to protect the design system as the UI grows
