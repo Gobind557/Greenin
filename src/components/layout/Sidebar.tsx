@@ -1,17 +1,31 @@
 import { CheckCircle2, ClipboardList, LayoutDashboard } from 'lucide-react'
-import { NavLink } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 
+import { useAppSelector } from '../../app/hooks'
 import { cn } from '../../lib/utils'
 
-const links = [
-  { to: '/projects', label: 'Projects', icon: LayoutDashboard },
-  { to: '/projects', label: 'Task Board', icon: ClipboardList },
-]
-
 export function Sidebar() {
+  const location = useLocation()
+  const currentProjectId = useAppSelector((state) => state.ui.currentProjectId)
+
+  const links = [
+    {
+      to: '/projects',
+      label: 'Projects',
+      icon: LayoutDashboard,
+      isActive: location.pathname === '/projects',
+    },
+    {
+      to: currentProjectId ? `/projects/${currentProjectId}` : '/projects',
+      label: 'Task Board',
+      icon: ClipboardList,
+      isActive: location.pathname.startsWith('/projects/') && location.pathname !== '/projects',
+    },
+  ]
+
   return (
-    <aside className="hidden w-72 shrink-0 rounded-[2rem] border border-white/70 bg-[linear-gradient(180deg,rgba(255,255,255,0.95),rgba(235,248,239,0.95))] p-5 shadow-[0_24px_70px_-36px_rgba(37,99,65,0.55)] lg:flex lg:flex-col">
-      <div className="mb-8 flex items-center gap-3 px-2">
+    <aside className="hidden w-72 shrink-0 rounded-[28px] border border-[var(--color-border)] bg-[linear-gradient(180deg,rgba(255,255,255,0.98),rgba(246,251,247,0.98))] p-6 shadow-[0_22px_60px_-38px_rgba(37,99,65,0.42)] lg:flex lg:flex-col">
+      <div className="mb-8 flex items-center gap-3">
         <div className="rounded-2xl bg-[var(--color-primary)] p-3 text-white shadow-lg shadow-emerald-900/20">
           <CheckCircle2 size={22} />
         </div>
@@ -22,30 +36,23 @@ export function Sidebar() {
       </div>
 
       <nav className="space-y-2">
-        {links.map(({ to, label, icon: Icon }) => (
-          <NavLink
+        {links.map(({ to, label, icon: Icon, isActive }) => (
+          <Link
             key={label}
             to={to}
-            className={({ isActive }) =>
-              cn(
-                'flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium transition',
-                isActive
-                  ? 'bg-[var(--color-primary)] text-white shadow-lg shadow-emerald-900/20'
-                  : 'text-[var(--color-muted)] hover:bg-white hover:text-[var(--color-text)]',
-              )
-            }
+            className={cn(
+              'flex items-center gap-3 rounded-2xl border px-4 py-3 text-sm font-medium transition',
+              isActive
+                ? 'border-[var(--color-primary)] bg-[var(--color-primary)] text-white shadow-lg shadow-emerald-900/20'
+                : 'border-transparent bg-transparent text-[var(--color-muted)] hover:border-[var(--color-border)] hover:bg-white hover:text-[var(--color-text)]',
+            )}
           >
             <Icon size={18} />
             <span>{label}</span>
-          </NavLink>
+          </Link>
         ))}
       </nav>
 
-      <div className="mt-auto rounded-3xl bg-[linear-gradient(135deg,#2E7D32,#81C784)] p-5 text-white">
-        <p className="text-sm font-semibold">Flow health</p>
-        <p className="mt-2 text-3xl font-semibold">92%</p>
-        <p className="mt-2 text-sm text-white/80">Healthy execution across teams, assignees, and delivery windows.</p>
-      </div>
     </aside>
   )
 }

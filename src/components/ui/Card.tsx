@@ -6,7 +6,7 @@ export function Card({ className, children, ...props }: PropsWithChildren<HTMLAt
   return (
     <div
       className={cn(
-        'rounded-3xl border border-white/70 bg-[var(--color-card)] p-6 shadow-[0_20px_60px_-30px_rgba(34,84,61,0.25)] backdrop-blur',
+        'rounded-[28px] border border-[var(--color-border)] bg-[var(--color-card)] p-6 md:p-7 shadow-[0_20px_50px_-34px_rgba(34,84,61,0.22)] transition duration-200',
         className,
       )}
       {...props}

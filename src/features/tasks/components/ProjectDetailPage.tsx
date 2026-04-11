@@ -1,17 +1,18 @@
 import { CheckCircle2, PencilLine, Plus, Trash2 } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useParams } from 'react-router-dom'
 
 import { useAppDispatch } from '../../../app/hooks'
-import { openTaskModal } from '../../../app/uiSlice'
+import { openTaskModal, setCurrentProject } from '../../../app/uiSlice'
 import { Button } from '../../../components/ui/Button'
 import { Card } from '../../../components/ui/Card'
 import { EmptyState } from '../../../components/ui/EmptyState'
 import { ErrorState } from '../../../components/ui/ErrorState'
 import { Skeleton } from '../../../components/ui/Skeleton'
 import { toApiError } from '../../../lib/api'
+import type { ProjectStatus } from '../../../lib/types'
 import { formatDate, formatRelativeDays } from '../../../lib/utils'
-import { useGetProjectByIdQuery } from '../../projects/projectApi'
+import { useGetProjectByIdQuery, useUpdateProjectMutation } from '../../projects/projectApi'
 import { PriorityBadge, StatusBadge } from '../components/TaskBadges'
 import { TaskModal } from '../components/TaskModal'
 import { useTaskFilters } from '../hooks/useTaskFilters'
@@ -23,8 +24,16 @@ export function ProjectDetailPage() {
   const [today] = useState(() => Date.now())
   const projectQuery = useGetProjectByIdQuery(projectId)
   const taskQuery = useGetProjectTasksQuery(projectId)
+  const [updateProject, updateProjectState] = useUpdateProjectMutation()
   const [updateTaskStatus] = useUpdateTaskStatusMutation()
   const [deleteTask, deleteState] = useDeleteTaskMutation()
+  const [projectStatusError, setProjectStatusError] = useState('')
+
+  useEffect(() => {
+    if (projectId) {
+      dispatch(setCurrentProject(projectId))
+    }
+  }, [dispatch, projectId])
 
   const { filters, assignees, filteredTasks, setAssignee, setStatus } = useTaskFilters(taskQuery.data)
   const boardSummary = useMemo(() => ({
@@ -56,45 +65,82 @@ export function ProjectDetailPage() {
     return <ErrorState title="Project unavailable" message="We could not find that project." actionLabel="Back to projects" onAction={() => window.history.back()} />
   }
 
+  const currentProject = project
   const tasks = filteredTasks
 
+  async function handleProjectStatusChange(nextStatus: ProjectStatus) {
+    setProjectStatusError('')
+
+    try {
+      await updateProject({
+        id: currentProject.id,
+        body: { status: nextStatus },
+      }).unwrap()
+    } catch (error) {
+      setProjectStatusError(toApiError(error).error)
+    }
+  }
+
   return (
-    <div className="space-y-6 pb-10">
-      <section className="grid gap-6 xl:grid-cols-[1.15fr_0.85fr]">
-        <Card className="bg-[linear-gradient(135deg,rgba(46,125,50,0.96),rgba(129,199,132,0.9))] text-white">
-          <p className="text-sm font-semibold uppercase tracking-[0.24em] text-white/75">Project detail</p>
-          <div className="mt-4 space-y-3">
-            <h2 className="text-3xl font-semibold">{project.name}</h2>
-            <p className="max-w-2xl text-sm text-white/85 md:text-base">{project.description}</p>
+    <div className="space-y-5 pb-10">
+      <section className="grid items-stretch gap-5 xl:grid-cols-[1.15fr_0.85fr]">
+        <Card className="bg-[linear-gradient(135deg,var(--color-primary),var(--color-primary-mid))] text-white">
+          <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
+            <div className="space-y-4">
+              <p className="text-sm font-semibold uppercase tracking-[0.24em] text-white/75">Project detail</p>
+              <div className="space-y-3">
+                <h2 className="text-white">{currentProject.name}</h2>
+                <p className="max-w-2xl text-sm text-white/85 md:text-base">{currentProject.description}</p>
+              </div>
+            </div>
+            <div className="w-full max-w-xs rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur">
+              <label className="flex flex-col gap-2 text-sm font-medium text-white">
+                <span className="text-sm font-semibold">Project status</span>
+                <select
+                  className="min-h-12 rounded-2xl border border-white/15 bg-white/95 px-4 py-3 text-sm font-medium text-[var(--color-text)] outline-none transition hover:border-[var(--color-primary-soft)] focus:border-[var(--color-primary-soft)] focus:ring-2 focus:ring-white/20"
+                  value={currentProject.status}
+                  onChange={(event) => handleProjectStatusChange(event.target.value as ProjectStatus)}
+                  disabled={updateProjectState.isLoading}
+                >
+                  <option value="planning">Planning</option>
+                  <option value="active">Active</option>
+                  <option value="completed">Completed</option>
+                </select>
+              </label>
+              <p className="mt-2 text-xs text-white/75">
+                {updateProjectState.isLoading ? 'Saving status...' : 'Update the project phase directly from this workspace.'}
+              </p>
+              {projectStatusError ? <p className="mt-2 text-xs font-medium text-rose-100">{projectStatusError}</p> : null}
+            </div>
           </div>
           <div className="mt-8 grid gap-4 sm:grid-cols-3">
-            <div className="rounded-2xl bg-white/12 p-4 backdrop-blur">
+            <div className="rounded-2xl border border-white/15 bg-white/12 p-4 backdrop-blur">
               <p className="text-sm text-white/70">Total tasks</p>
-              <p className="mt-2 text-3xl font-semibold">{project.taskCount}</p>
+              <p className="mt-2 text-3xl font-semibold">{currentProject.taskCount}</p>
             </div>
-            <div className="rounded-2xl bg-white/12 p-4 backdrop-blur">
+            <div className="rounded-2xl border border-white/15 bg-white/12 p-4 backdrop-blur">
               <p className="text-sm text-white/70">Completed</p>
-              <p className="mt-2 text-3xl font-semibold">{project.completedTaskCount}</p>
+              <p className="mt-2 text-3xl font-semibold">{currentProject.completedTaskCount}</p>
             </div>
-            <div className="rounded-2xl bg-white/12 p-4 backdrop-blur">
+            <div className="rounded-2xl border border-white/15 bg-white/12 p-4 backdrop-blur">
               <p className="text-sm text-white/70">Updated</p>
-              <p className="mt-2 text-xl font-semibold">{formatDate(project.updatedAt)}</p>
+              <p className="mt-2 text-xl font-semibold">{formatDate(currentProject.updatedAt)}</p>
             </div>
           </div>
         </Card>
 
-        <Card>
-          <div className="flex items-center justify-between gap-3">
-            <div>
-              <h3 className="text-xl font-semibold text-[var(--color-text)]">Task controls</h3>
+        <Card className="flex h-full flex-col">
+          <div className="flex items-start justify-between gap-3">
+            <div className="space-y-1">
+              <h3 className="text-[var(--color-text)]">Task controls</h3>
               <p className="text-sm text-[var(--color-muted)]">Filter the board and move work without waiting for a full refetch.</p>
             </div>
             <Button onClick={() => dispatch(openTaskModal({ projectId }))}><Plus size={16} /> New task</Button>
           </div>
           <div className="mt-6 grid gap-4 md:grid-cols-2">
             <label className="flex flex-col gap-2 text-sm font-medium text-[var(--color-text)]">
-              <span>Status</span>
-              <select className="rounded-2xl border border-emerald-100 bg-white px-4 py-3 text-sm shadow-sm outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100" value={filters.status} onChange={(event) => setStatus(event.target.value as typeof filters.status)}>
+              <span className="text-sm font-semibold">Status</span>
+              <select className="min-h-12 rounded-2xl border border-[var(--color-border)] bg-white px-4 py-3 text-sm shadow-sm outline-none transition hover:border-[var(--color-primary-soft)] focus:border-[var(--color-primary-mid)] focus:ring-2 focus:ring-[var(--color-primary-soft)]/35" value={filters.status} onChange={(event) => setStatus(event.target.value as typeof filters.status)}>
                 <option value="all">All statuses</option>
                 <option value="todo">To do</option>
                 <option value="in_progress">In progress</option>
@@ -102,8 +148,8 @@ export function ProjectDetailPage() {
               </select>
             </label>
             <label className="flex flex-col gap-2 text-sm font-medium text-[var(--color-text)]">
-              <span>Assignee</span>
-              <select className="rounded-2xl border border-emerald-100 bg-white px-4 py-3 text-sm shadow-sm outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100" value={filters.assignee} onChange={(event) => setAssignee(event.target.value)}>
+              <span className="text-sm font-semibold">Assignee</span>
+              <select className="min-h-12 rounded-2xl border border-[var(--color-border)] bg-white px-4 py-3 text-sm shadow-sm outline-none transition hover:border-[var(--color-primary-soft)] focus:border-[var(--color-primary-mid)] focus:ring-2 focus:ring-[var(--color-primary-soft)]/35" value={filters.assignee} onChange={(event) => setAssignee(event.target.value)}>
                 {assignees.map((assignee) => <option key={assignee} value={assignee}>{assignee === 'all' ? 'All assignees' : assignee}</option>)}
               </select>
             </label>
@@ -111,29 +157,29 @@ export function ProjectDetailPage() {
         </Card>
       </section>
 
-      <section className="space-y-4">
-        <div className="grid gap-4 md:grid-cols-4">
-          <Card className="bg-white/85">
+      <section className="space-y-5">
+        <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
+          <Card className="bg-white/92">
             <p className="text-sm text-[var(--color-muted)]">Visible tasks</p>
             <p className="mt-2 text-3xl font-semibold text-[var(--color-text)]">{boardSummary.total}</p>
           </Card>
-          <Card className="bg-white/85">
+          <Card className="bg-white/92">
             <p className="text-sm text-[var(--color-muted)]">Done</p>
             <p className="mt-2 text-3xl font-semibold text-[var(--color-text)]">{boardSummary.done}</p>
           </Card>
-          <Card className="bg-white/85">
+          <Card className="bg-white/92">
             <p className="text-sm text-[var(--color-muted)]">High priority</p>
             <p className="mt-2 text-3xl font-semibold text-[var(--color-text)]">{boardSummary.highPriority}</p>
           </Card>
-          <Card className="bg-white/85">
+          <Card className="bg-white/92">
             <p className="text-sm text-[var(--color-muted)]">Overdue</p>
             <p className="mt-2 text-3xl font-semibold text-[var(--color-text)]">{boardSummary.overdue}</p>
           </Card>
         </div>
 
-        <div className="flex items-center justify-between">
+        <div className="space-y-1">
           <div>
-            <h2 className="text-2xl font-semibold text-[var(--color-text)]">Task board</h2>
+            <h2 className="text-[var(--color-text)]">Task board</h2>
             <p className="text-sm text-[var(--color-muted)]">Focused, visible work with live optimistic updates.</p>
           </div>
         </div>
@@ -141,24 +187,24 @@ export function ProjectDetailPage() {
         {tasks.length === 0 ? (
           <EmptyState title="No tasks match these filters" message="Adjust the filters or create a task to get this project moving." actionLabel="Create task" onAction={() => dispatch(openTaskModal({ projectId }))} />
         ) : (
-          <div className="grid gap-4 xl:grid-cols-2">
+          <div className="grid gap-5 xl:grid-cols-2">
             {tasks.map((task) => (
-              <Card key={task.id} className="space-y-5">
+              <Card key={task.id} className="space-y-6 bg-white/95 hover:-translate-y-0.5 hover:border-[var(--color-primary-soft)] hover:shadow-[0_24px_56px_-36px_rgba(34,84,61,0.28)]">
                 <div className="flex items-start justify-between gap-4">
-                  <div>
+                  <div className="space-y-3">
                     <div className="flex flex-wrap items-center gap-2">
                       <StatusBadge status={task.status} />
                       <PriorityBadge priority={task.priority} />
                     </div>
-                    <h3 className="mt-3 text-xl font-semibold text-[var(--color-text)]">{task.title}</h3>
-                    <p className="mt-2 text-sm text-[var(--color-muted)]">{task.description}</p>
+                    <h3 className="text-[var(--color-text)]">{task.title}</h3>
+                    <p className="text-sm text-[var(--color-muted)]">{task.description}</p>
                   </div>
-                  <button className="rounded-2xl bg-emerald-50 p-3 text-[var(--color-primary)] transition hover:bg-emerald-100" type="button" onClick={() => updateTaskStatus({ id: task.id, projectId, status: task.status === 'done' ? 'in_progress' : 'done' })} aria-label="Toggle task completion">
+                  <button className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg)] p-3 text-[var(--color-primary)] transition hover:border-[var(--color-primary-soft)] hover:bg-white" type="button" onClick={() => updateTaskStatus({ id: task.id, projectId, status: task.status === 'done' ? 'in_progress' : 'done' })} aria-label="Toggle task completion">
                     <CheckCircle2 size={18} />
                   </button>
                 </div>
 
-                <div className="grid gap-3 rounded-2xl bg-[var(--color-bg)] p-4 text-sm text-[var(--color-muted)] sm:grid-cols-3">
+                <div className="grid gap-3 rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg)] p-4 text-sm text-[var(--color-muted)] sm:grid-cols-3">
                   <div>
                     <p>Assignee</p>
                     <p className="mt-1 font-semibold text-[var(--color-text)]">{task.assignee}</p>
@@ -176,7 +222,7 @@ export function ProjectDetailPage() {
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <p className="text-xs text-[var(--color-muted)]">Updated {formatDate(task.updatedAt)}</p>
                   <div className="flex items-center gap-2">
-                    <Button variant="ghost" onClick={() => dispatch(openTaskModal({ projectId, task }))}><PencilLine size={14} /> Edit</Button>
+                    <Button variant="tertiary" onClick={() => dispatch(openTaskModal({ projectId, task }))}><PencilLine size={14} /> Edit</Button>
                     <Button variant="danger" loading={deleteState.isLoading && deleteState.originalArgs?.id === task.id} onClick={() => deleteTask({ id: task.id, projectId })}><Trash2 size={14} /> Delete</Button>
                   </div>
                 </div>

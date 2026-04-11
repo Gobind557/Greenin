@@ -5,7 +5,7 @@ export const validToken = 'mock-jwt-token'
 export const defaultUser: User = {
   id: 'user-1',
   name: 'Aarav Sharma',
-  email: 'demo@taskflow.com',
+  email: 'test@example.com',
 }
 
 export let currentUser = { ...defaultUser }

@@ -1,7 +1,7 @@
 import { createApi } from '@reduxjs/toolkit/query/react'
 
 import { apiBaseQuery } from '../../lib/api'
-import type { Project, ProjectFormValues } from '../../lib/types'
+import type { Project, ProjectFormValues, ProjectUpdateValues } from '../../lib/types'
 
 export const projectApi = createApi({
   reducerPath: 'projectApi',
@@ -30,7 +30,7 @@ export const projectApi = createApi({
       query: (id) => `/projects/${id}`,
       providesTags: (_, __, id) => [{ type: 'Project', id }],
     }),
-    updateProject: builder.mutation<Project, { id: string; body: Partial<ProjectFormValues> }>({
+    updateProject: builder.mutation<Project, { id: string; body: ProjectUpdateValues }>({
       query: ({ id, body }) => ({
         url: `/projects/${id}`,
         method: 'PATCH',

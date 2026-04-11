@@ -1,7 +1,9 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { ArrowRight, Folders, Plus } from 'lucide-react'
 import { Link } from 'react-router-dom'
 
+import { useAppDispatch, useAppSelector } from '../../../app/hooks'
+import { setCurrentProject } from '../../../app/uiSlice'
 import { Button } from '../../../components/ui/Button'
 import { Card } from '../../../components/ui/Card'
 import { EmptyState } from '../../../components/ui/EmptyState'
@@ -14,11 +16,19 @@ import type { ProjectFormValues } from '../../../lib/types'
 import { useCreateProjectMutation, useGetProjectsQuery } from '../projectApi'
 
 export function ProjectsPage() {
+  const dispatch = useAppDispatch()
+  const currentProjectId = useAppSelector((state) => state.ui.currentProjectId)
   const { data, isLoading, isError, error, refetch } = useGetProjectsQuery()
   const [createProject, createState] = useCreateProjectMutation()
   const [form, setForm] = useState<ProjectFormValues>({ name: '', description: '' })
   const [formError, setFormError] = useState('')
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
+
+  useEffect(() => {
+    if (data?.length && !currentProjectId) {
+      dispatch(setCurrentProject(data[0].id))
+    }
+  }, [currentProjectId, data, dispatch])
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -41,63 +51,65 @@ export function ProjectsPage() {
   }
 
   return (
-    <div className="space-y-6 pb-10">
-      <section className="grid gap-6 xl:grid-cols-[1.35fr_0.9fr]">
-        <Card className="overflow-hidden bg-[linear-gradient(135deg,#1F5A2C,#4CAF50)] text-white">
-          <div className="flex flex-col gap-10 lg:flex-row lg:items-end lg:justify-between">
-            <div className="max-w-xl space-y-4">
+    <div className="space-y-5 pb-10">
+      <section className="grid items-stretch gap-5 xl:grid-cols-[1.35fr_0.9fr]">
+        <Card className="overflow-hidden bg-[linear-gradient(135deg,var(--color-primary),var(--color-primary-mid))] text-white">
+          <div className="flex h-full flex-col justify-between gap-6 lg:flex-row lg:items-end">
+            <div className="max-w-xl space-y-3">
               <p className="text-sm font-semibold uppercase tracking-[0.3em] text-white/75">Portfolio overview</p>
-              <h2 className="text-3xl font-semibold md:text-4xl">Move faster without losing sight of what matters.</h2>
+              <h2 className="text-white md:text-[2.1rem]">Move faster without losing sight of what matters.</h2>
               <p className="text-sm text-white/80 md:text-base">TaskFlow gives every project a calmer operating rhythm with clear deadlines, visible assignees, and accountable delivery.</p>
             </div>
-            <div className="grid grid-cols-2 gap-4 rounded-[1.75rem] bg-white/10 p-4 backdrop-blur">
+            <div className="grid min-w-[240px] grid-cols-2 gap-3 rounded-[22px] border border-white/15 bg-white/10 p-4 backdrop-blur">
               <div>
                 <p className="text-sm text-white/70">Projects</p>
-                <p className="mt-2 text-3xl font-semibold">{data?.length ?? 0}</p>
+                <p className="mt-1.5 text-[1.75rem] font-semibold">{data?.length ?? 0}</p>
               </div>
               <div>
                 <p className="text-sm text-white/70">Delivery focus</p>
-                <p className="mt-2 text-3xl font-semibold">Green</p>
+                <p className="mt-1.5 text-[1.75rem] font-semibold">Green</p>
               </div>
             </div>
           </div>
         </Card>
 
-        <Card>
-          <div className="mb-5 flex items-center gap-3">
-            <div className="rounded-2xl bg-emerald-100 p-3 text-[var(--color-primary)]">
+        <Card className="flex h-full flex-col">
+          <div className="mb-5 flex items-start gap-4">
+            <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg)] p-3 text-[var(--color-primary)]">
               <Plus size={18} />
             </div>
-            <div>
-              <h3 className="text-lg font-semibold text-[var(--color-text)]">Create project</h3>
+            <div className="space-y-1">
+              <h3 className="text-[var(--color-text)]">Create project</h3>
               <p className="text-sm text-[var(--color-muted)]">Start a new initiative with a clear working brief.</p>
             </div>
           </div>
-          <form className="space-y-4" onSubmit={onSubmit}>
+          <form className="flex flex-1 flex-col gap-3.5" onSubmit={onSubmit}>
             <Input label="Project name" name="name" value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} error={fieldErrors.name} />
             <label className="flex flex-col gap-2 text-sm font-medium text-[var(--color-text)]">
-              <span>Description</span>
-              <textarea className="min-h-28 rounded-2xl border border-emerald-100 bg-white px-4 py-3 text-sm shadow-sm outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100" value={form.description} onChange={(event) => setForm({ ...form, description: event.target.value })} />
+              <span className="text-sm font-semibold">Description</span>
+              <textarea className="min-h-24 rounded-2xl border border-[var(--color-border)] bg-white px-4 py-3 text-sm shadow-sm outline-none transition hover:border-[var(--color-primary-soft)] focus:border-[var(--color-primary-mid)] focus:ring-2 focus:ring-[var(--color-primary-soft)]/35" value={form.description} onChange={(event) => setForm({ ...form, description: event.target.value })} />
               {fieldErrors.description ? <span className="text-xs font-medium text-rose-600">{fieldErrors.description}</span> : null}
             </label>
             {formError ? <p className="rounded-2xl bg-rose-50 px-4 py-3 text-sm text-rose-700">{formError}</p> : null}
-            <Button type="submit" fullWidth loading={createState.isLoading}>Create project</Button>
+            <div className="mt-auto pt-1">
+              <Button type="submit" fullWidth loading={createState.isLoading}>Create project</Button>
+            </div>
           </form>
         </Card>
       </section>
 
-      <section className="space-y-4">
+      <section className="space-y-5">
         {!isLoading && !isError && data ? (
-          <div className="grid gap-4 md:grid-cols-3">
-            <Card className="bg-white/85">
+          <div className="grid gap-5 md:grid-cols-3">
+            <Card className="bg-white/92">
               <p className="text-sm text-[var(--color-muted)]">Active projects</p>
               <p className="mt-2 text-3xl font-semibold text-[var(--color-text)]">{data.filter((project) => project.status === 'active').length}</p>
             </Card>
-            <Card className="bg-white/85">
+            <Card className="bg-white/92">
               <p className="text-sm text-[var(--color-muted)]">Open tasks</p>
               <p className="mt-2 text-3xl font-semibold text-[var(--color-text)]">{data.reduce((sum, project) => sum + (project.taskCount - project.completedTaskCount), 0)}</p>
             </Card>
-            <Card className="bg-white/85">
+            <Card className="bg-white/92">
               <p className="text-sm text-[var(--color-muted)]">Completion rate</p>
               <p className="mt-2 text-3xl font-semibold text-[var(--color-text)]">
                 {data.reduce((sum, project) => sum + project.taskCount, 0) === 0
@@ -108,15 +120,15 @@ export function ProjectsPage() {
           </div>
         ) : null}
 
-        <div className="flex items-center justify-between">
+        <div className="space-y-1">
           <div>
-            <h2 className="text-2xl font-semibold text-[var(--color-text)]">Projects</h2>
+            <h2 className="text-[var(--color-text)]">Projects</h2>
             <p className="text-sm text-[var(--color-muted)]">Track every active workstream from kickoff to done.</p>
           </div>
         </div>
 
         {isLoading ? (
-          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
             {Array.from({ length: 3 }).map((_, index) => (
               <Card key={index} className="space-y-4">
                 <Skeleton className="h-5 w-28" />
@@ -134,23 +146,23 @@ export function ProjectsPage() {
         ) : null}
 
         {!isLoading && !isError && data && data.length > 0 ? (
-          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
             {data.map((project) => (
-              <Card key={project.id} className="group flex h-full flex-col justify-between gap-5 bg-white/95">
-                <div className="space-y-3">
+              <Card key={project.id} className="group flex h-full flex-col justify-between gap-6 bg-white/95 hover:-translate-y-0.5 hover:border-[var(--color-primary-soft)] hover:shadow-[0_24px_56px_-36px_rgba(34,84,61,0.32)]">
+                <div className="space-y-4">
                   <div className="flex items-center justify-between">
-                    <div className="rounded-2xl bg-emerald-50 p-3 text-[var(--color-primary)]">
+                    <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg)] p-3 text-[var(--color-primary)]">
                       <Folders size={18} />
                     </div>
-                    <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-[var(--color-primary)]">{project.status}</span>
+                    <span className="rounded-full border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-1 text-xs font-semibold text-[var(--color-primary)]">{project.status}</span>
                   </div>
                   <div>
-                    <h3 className="text-xl font-semibold text-[var(--color-text)]">{project.name}</h3>
+                    <h3 className="text-[var(--color-text)]">{project.name}</h3>
                     <p className="mt-2 line-clamp-3 text-sm text-[var(--color-muted)]">{project.description}</p>
                   </div>
                 </div>
                 <div className="space-y-4">
-                  <div className="grid grid-cols-2 gap-3 rounded-2xl bg-[var(--color-bg)] p-4 text-sm">
+                  <div className="grid grid-cols-2 gap-3 rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg)] p-4 text-sm">
                     <div>
                       <p className="text-[var(--color-muted)]">Tasks</p>
                       <p className="mt-1 font-semibold text-[var(--color-text)]">{project.taskCount}</p>
@@ -162,7 +174,7 @@ export function ProjectsPage() {
                   </div>
                   <div className="flex items-center justify-between text-xs text-[var(--color-muted)]">
                     <span>Updated {formatDate(project.updatedAt)}</span>
-                    <Link className="inline-flex items-center gap-2 font-semibold text-[var(--color-primary)]" to={`/projects/${project.id}`}>
+                    <Link className="inline-flex items-center gap-2 font-semibold text-[var(--color-primary)] transition hover:text-[var(--color-primary-mid)]" to={`/projects/${project.id}`} onClick={() => dispatch(setCurrentProject(project.id))}>
                       Open board <ArrowRight size={14} />
                     </Link>
                   </div>

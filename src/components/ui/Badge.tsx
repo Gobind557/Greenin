@@ -7,8 +7,8 @@ interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
 }
 
 const tones = {
-  neutral: 'bg-slate-100 text-slate-700',
-  success: 'bg-emerald-100 text-emerald-700',
+  neutral: 'border border-slate-200 bg-slate-100 text-slate-700',
+  success: 'border border-[var(--color-border)] bg-[var(--color-primary-soft)]/25 text-[var(--color-primary)]',
   warning: 'bg-amber-100 text-amber-700',
   danger: 'bg-rose-100 text-rose-700',
 }

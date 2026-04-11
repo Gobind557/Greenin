@@ -17,6 +17,7 @@ interface TaskFiltersState {
 interface UiState {
   token: string | null
   user: User | null
+  currentProjectId: string | null
   taskModal: TaskModalState
   taskFilters: TaskFiltersState
 }
@@ -24,6 +25,7 @@ interface UiState {
 const initialState: UiState = {
   token: getStoredToken(),
   user: getStoredUser(),
+  currentProjectId: null,
   taskModal: {
     isOpen: false,
     projectId: null,
@@ -47,7 +49,11 @@ const uiSlice = createSlice({
     logout(state) {
       state.token = null
       state.user = null
+      state.currentProjectId = null
       clearSession()
+    },
+    setCurrentProject(state, action: PayloadAction<string | null>) {
+      state.currentProjectId = action.payload
     },
     openTaskModal(state, action: PayloadAction<{ projectId: string; task?: Task | null }>) {
       state.taskModal = {
@@ -75,6 +81,7 @@ const uiSlice = createSlice({
 export const {
   setSession,
   logout,
+  setCurrentProject,
   openTaskModal,
   closeTaskModal,
   setTaskStatusFilter,

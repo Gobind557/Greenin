@@ -1,5 +1,6 @@
 export type TaskStatus = 'todo' | 'in_progress' | 'done'
 export type TaskPriority = 'low' | 'medium' | 'high'
+export type ProjectStatus = 'active' | 'planning' | 'completed'
 
 export interface User {
   id: string
@@ -16,7 +17,7 @@ export interface Project {
   id: string
   name: string
   description: string
-  status: 'active' | 'planning' | 'completed'
+  status: ProjectStatus
   createdAt: string
   updatedAt: string
   taskCount: number
@@ -51,6 +52,10 @@ export interface AuthFormValues {
 export interface ProjectFormValues {
   name: string
   description: string
+}
+
+export interface ProjectUpdateValues extends Partial<ProjectFormValues> {
+  status?: ProjectStatus
 }
 
 export interface TaskFormValues {

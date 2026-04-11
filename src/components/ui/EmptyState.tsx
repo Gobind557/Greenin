@@ -12,9 +12,9 @@ interface EmptyStateProps {
 
 export function EmptyState({ title, message, actionLabel, onAction }: EmptyStateProps) {
   return (
-    <Card className="border-dashed border-emerald-200 bg-white/90 text-center">
-      <div className="mx-auto flex max-w-md flex-col items-center gap-4 py-6">
-        <div className="rounded-full bg-emerald-100 p-4 text-[var(--color-primary)]">
+    <Card className="flex min-h-[280px] items-center justify-center border-dashed border-[var(--color-primary-soft)]/55 bg-white/92 text-center">
+      <div className="mx-auto flex max-w-md flex-col items-center gap-5 py-4">
+        <div className="rounded-full border border-[var(--color-border)] bg-[var(--color-bg)] p-4 text-[var(--color-primary)]">
           <FolderOpen size={28} />
         </div>
         <div className="space-y-2">

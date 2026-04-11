@@ -12,11 +12,11 @@ export function Input({ label, error, className, id, ...props }: InputProps) {
 
   return (
     <label className="flex flex-col gap-2 text-sm font-medium text-[var(--color-text)]" htmlFor={inputId}>
-      <span>{label}</span>
+      <span className="text-sm font-semibold">{label}</span>
       <input
         id={inputId}
         className={cn(
-          'rounded-2xl border border-emerald-100 bg-white px-4 py-3 text-sm text-[var(--color-text)] shadow-sm outline-none transition placeholder:text-slate-400 focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100',
+          'min-h-12 rounded-2xl border border-[var(--color-border)] bg-white px-4 py-3 text-sm text-[var(--color-text)] shadow-sm outline-none transition placeholder:text-slate-400 hover:border-[var(--color-primary-soft)] focus:border-[var(--color-primary-mid)] focus:ring-2 focus:ring-[var(--color-primary-soft)]/35',
           error && 'border-rose-300 focus:border-rose-400 focus:ring-rose-100',
           className,
         )}

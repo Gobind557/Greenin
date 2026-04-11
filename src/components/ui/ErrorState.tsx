@@ -18,7 +18,7 @@ export function ErrorState({ title = 'Something went wrong', message, actionLabe
         <h3 className="text-lg font-semibold">{title}</h3>
       </div>
       <p className="text-sm text-rose-700/80">{message}</p>
-      {actionLabel && onAction ? <Button variant="danger" onClick={onAction}>{actionLabel}</Button> : null}
+      {actionLabel && onAction ? <Button variant="tertiary" className="border-rose-200 text-rose-700 hover:bg-rose-100" onClick={onAction}>{actionLabel}</Button> : null}
     </Card>
   )
 }

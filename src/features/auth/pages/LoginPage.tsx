@@ -22,7 +22,7 @@ export function LoginPage() {
   const navigate = useNavigate()
   const location = useLocation()
   const [login, state] = useLoginMutation()
-  const [form, setForm] = useState<AuthFormValues>({ email: 'demo@taskflow.com', password: 'password123' })
+  const [form, setForm] = useState<AuthFormValues>({ email: 'test@example.com', password: 'password123' })
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [formError, setFormError] = useState('')
 
@@ -60,7 +60,7 @@ export function LoginPage() {
       </form>
       <div className="mt-5 rounded-2xl bg-[var(--color-bg)] p-4 text-sm text-[var(--color-muted)]">
         <p className="font-semibold text-[var(--color-text)]">Demo credentials</p>
-        <p className="mt-2">Email: <span className="font-medium text-[var(--color-primary)]">demo@taskflow.com</span></p>
+        <p className="mt-2">Email: <span className="font-medium text-[var(--color-primary)]">test@example.com</span></p>
         <p>Password: <span className="font-medium text-[var(--color-primary)]">password123</span></p>
       </div>
       <p className="mt-6 text-center text-sm text-[var(--color-muted)]">
