@@ -5,6 +5,7 @@ import { closeTaskModal } from "../../../app/uiSlice";
 import { Button } from "../../../components/ui/Button";
 import { Input } from "../../../components/ui/Input";
 import { Modal } from "../../../components/ui/Modal";
+import { Select } from "../../../components/ui/Select";
 import { toApiError } from "../../../lib/api";
 import type { TaskFormValues } from "../../../lib/types";
 import { useCreateTaskMutation, useUpdateTaskMutation } from "../taskApi";
@@ -142,44 +143,36 @@ function TaskModalForm({
         />
       </label>
       <div className="grid gap-4 md:grid-cols-3">
-        <label className="flex flex-col gap-2 text-sm font-medium text-[var(--color-text)]">
-          <span className="text-sm font-semibold">Status</span>
-          <div className="select-wrapper">
-            <select
-              className="min-h-12 w-full rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] px-4 py-3 text-sm text-[var(--color-text)] shadow-sm outline-none transition hover:border-[var(--color-primary-soft)] focus:border-[var(--color-primary-mid)] focus:ring-2 focus:ring-[var(--color-primary-soft)]/35"
-              value={draft.status}
-              onChange={(event) =>
-                setDraft({
-                  ...draft,
-                  status: event.target.value as TaskFormValues["status"],
-                })
-              }
-            >
-              <option value="todo">To do</option>
-              <option value="in_progress">In progress</option>
-              <option value="done">Done</option>
-            </select>
-          </div>
-        </label>
-        <label className="flex flex-col gap-2 text-sm font-medium text-[var(--color-text)]">
-          <span className="text-sm font-semibold">Priority</span>
-          <div className="select-wrapper">
-            <select
-              className="min-h-12 w-full rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] px-4 py-3 text-sm text-[var(--color-text)] shadow-sm outline-none transition hover:border-[var(--color-primary-soft)] focus:border-[var(--color-primary-mid)] focus:ring-2 focus:ring-[var(--color-primary-soft)]/35"
-              value={draft.priority}
-              onChange={(event) =>
-                setDraft({
-                  ...draft,
-                  priority: event.target.value as TaskFormValues["priority"],
-                })
-              }
-            >
-              <option value="low">Low</option>
-              <option value="medium">Medium</option>
-              <option value="high">High</option>
-            </select>
-          </div>
-        </label>
+        <Select
+          label="Status"
+          value={draft.status}
+          options={[
+            { label: 'To do', value: 'todo' },
+            { label: 'In progress', value: 'in_progress' },
+            { label: 'Done', value: 'done' },
+          ]}
+          onChange={(nextValue) =>
+            setDraft({
+              ...draft,
+              status: nextValue as TaskFormValues['status'],
+            })
+          }
+        />
+        <Select
+          label="Priority"
+          value={draft.priority}
+          options={[
+            { label: 'Low', value: 'low' },
+            { label: 'Medium', value: 'medium' },
+            { label: 'High', value: 'high' },
+          ]}
+          onChange={(nextValue) =>
+            setDraft({
+              ...draft,
+              priority: nextValue as TaskFormValues['priority'],
+            })
+          }
+        />
         <Input
           type="date"
           label="Due date"
