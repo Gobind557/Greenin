@@ -147,14 +147,14 @@ function TaskModalForm({
           label="Status"
           value={draft.status}
           options={[
-            { label: 'To do', value: 'todo' },
-            { label: 'In progress', value: 'in_progress' },
-            { label: 'Done', value: 'done' },
+            { label: "To do", value: "todo" },
+            { label: "In progress", value: "in_progress" },
+            { label: "Done", value: "done" },
           ]}
           onChange={(nextValue) =>
             setDraft({
               ...draft,
-              status: nextValue as TaskFormValues['status'],
+              status: nextValue as TaskFormValues["status"],
             })
           }
         />
@@ -162,14 +162,14 @@ function TaskModalForm({
           label="Priority"
           value={draft.priority}
           options={[
-            { label: 'Low', value: 'low' },
-            { label: 'Medium', value: 'medium' },
-            { label: 'High', value: 'high' },
+            { label: "Low", value: "low" },
+            { label: "Medium", value: "medium" },
+            { label: "High", value: "high" },
           ]}
           onChange={(nextValue) =>
             setDraft({
               ...draft,
-              priority: nextValue as TaskFormValues['priority'],
+              priority: nextValue as TaskFormValues["priority"],
             })
           }
         />

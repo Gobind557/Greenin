@@ -146,9 +146,9 @@ export function ProjectDetailPage() {
                 value={currentProject.status}
                 disabled={updateProjectState.isLoading}
                 options={[
-                  { label: 'Planning', value: 'planning' },
-                  { label: 'Active', value: 'active' },
-                  { label: 'Completed', value: 'completed' },
+                  { label: "Planning", value: "planning" },
+                  { label: "Active", value: "active" },
+                  { label: "Completed", value: "completed" },
                 ]}
                 onChange={(nextValue) =>
                   handleProjectStatusChange(nextValue as ProjectStatus)
@@ -206,18 +206,20 @@ export function ProjectDetailPage() {
               label="Status"
               value={filters.status}
               options={[
-                { label: 'All statuses', value: 'all' },
-                { label: 'To do', value: 'todo' },
-                { label: 'In progress', value: 'in_progress' },
-                { label: 'Done', value: 'done' },
+                { label: "All statuses", value: "all" },
+                { label: "To do", value: "todo" },
+                { label: "In progress", value: "in_progress" },
+                { label: "Done", value: "done" },
               ]}
-              onChange={(nextValue) => setStatus(nextValue as typeof filters.status)}
+              onChange={(nextValue) =>
+                setStatus(nextValue as typeof filters.status)
+              }
             />
             <Select
               label="Assignee"
               value={filters.assignee}
               options={assignees.map((assignee) => ({
-                label: assignee === 'all' ? 'All assignees' : assignee,
+                label: assignee === "all" ? "All assignees" : assignee,
                 value: assignee,
               }))}
               onChange={setAssignee}
