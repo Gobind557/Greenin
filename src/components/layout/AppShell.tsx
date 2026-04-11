@@ -1,10 +1,10 @@
-import { useState, type PropsWithChildren } from 'react'
+import { useState, type PropsWithChildren } from "react";
 
-import { Navbar } from './Navbar'
-import { Sidebar } from './Sidebar'
+import { Navbar } from "./Navbar";
+import { Sidebar } from "./Sidebar";
 
 export function AppShell({ children }: PropsWithChildren) {
-  const [sidebarOpen, setSidebarOpen] = useState(false)
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   return (
     <div className="min-h-screen bg-[var(--page-background)] px-4 py-4 md:px-6 lg:px-8">
@@ -16,8 +16,11 @@ export function AppShell({ children }: PropsWithChildren) {
         </main>
       </div>
       {sidebarOpen ? (
-        <div className="fixed inset-0 z-20 bg-black/40 lg:hidden" onClick={() => setSidebarOpen(false)} />
+        <div
+          className="fixed inset-0 z-20 bg-black/40 lg:hidden"
+          onClick={() => setSidebarOpen(false)}
+        />
       ) : null}
     </div>
-  )
+  );
 }
