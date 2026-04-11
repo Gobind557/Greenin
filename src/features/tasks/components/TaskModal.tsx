@@ -106,19 +106,23 @@ function TaskModalForm({ projectId, taskId, initialValues }: TaskModalFormProps)
         <div className="grid gap-4 md:grid-cols-3">
           <label className="flex flex-col gap-2 text-sm font-medium text-[var(--color-text)]">
             <span className="text-sm font-semibold">Status</span>
-          <select className="min-h-12 rounded-2xl border border-[var(--color-border)] bg-white px-4 py-3 text-sm shadow-sm outline-none transition hover:border-[var(--color-primary-soft)] focus:border-[var(--color-primary-mid)] focus:ring-2 focus:ring-[var(--color-primary-soft)]/35" value={draft.status} onChange={(event) => setDraft({ ...draft, status: event.target.value as TaskFormValues['status'] })}>
+          <div className="select-wrapper">
+            <select className="min-h-12 w-full rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] px-4 py-3 text-sm text-[var(--color-text)] shadow-sm outline-none transition hover:border-[var(--color-primary-soft)] focus:border-[var(--color-primary-mid)] focus:ring-2 focus:ring-[var(--color-primary-soft)]/35" value={draft.status} onChange={(event) => setDraft({ ...draft, status: event.target.value as TaskFormValues['status'] })}>
               <option value="todo">To do</option>
               <option value="in_progress">In progress</option>
               <option value="done">Done</option>
             </select>
+          </div>
           </label>
           <label className="flex flex-col gap-2 text-sm font-medium text-[var(--color-text)]">
             <span className="text-sm font-semibold">Priority</span>
-          <select className="min-h-12 rounded-2xl border border-[var(--color-border)] bg-white px-4 py-3 text-sm shadow-sm outline-none transition hover:border-[var(--color-primary-soft)] focus:border-[var(--color-primary-mid)] focus:ring-2 focus:ring-[var(--color-primary-soft)]/35" value={draft.priority} onChange={(event) => setDraft({ ...draft, priority: event.target.value as TaskFormValues['priority'] })}>
+          <div className="select-wrapper">
+            <select className="min-h-12 w-full rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] px-4 py-3 text-sm text-[var(--color-text)] shadow-sm outline-none transition hover:border-[var(--color-primary-soft)] focus:border-[var(--color-primary-mid)] focus:ring-2 focus:ring-[var(--color-primary-soft)]/35" value={draft.priority} onChange={(event) => setDraft({ ...draft, priority: event.target.value as TaskFormValues['priority'] })}>
               <option value="low">Low</option>
               <option value="medium">Medium</option>
               <option value="high">High</option>
-          </select>
+            </select>
+          </div>
         </label>
         <Input type="date" label="Due date" name="dueDate" value={draft.dueDate} onChange={(event) => setDraft({ ...draft, dueDate: event.target.value })} error={errors.dueDate} />
       </div>

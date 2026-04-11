@@ -96,16 +96,18 @@ export function ProjectDetailPage() {
             <div className="w-full max-w-xs rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur">
               <label className="flex flex-col gap-2 text-sm font-medium text-white">
                 <span className="text-sm font-semibold">Project status</span>
-                <select
-                  className="min-h-12 rounded-2xl border border-white/15 bg-white/95 px-4 py-3 text-sm font-medium text-[var(--color-text)] outline-none transition hover:border-[var(--color-primary-soft)] focus:border-[var(--color-primary-soft)] focus:ring-2 focus:ring-white/20"
-                  value={currentProject.status}
-                  onChange={(event) => handleProjectStatusChange(event.target.value as ProjectStatus)}
-                  disabled={updateProjectState.isLoading}
-                >
+                <div className="select-wrapper">
+                  <select
+                    className="min-h-12 w-full rounded-2xl border border-white/15 bg-white/95 px-4 py-3 text-sm font-medium text-[var(--color-text)] outline-none transition hover:border-[var(--color-primary-soft)] focus:border-[var(--color-primary-soft)] focus:ring-2 focus:ring-white/20"
+                    value={currentProject.status}
+                    onChange={(event) => handleProjectStatusChange(event.target.value as ProjectStatus)}
+                    disabled={updateProjectState.isLoading}
+                  >
                   <option value="planning">Planning</option>
                   <option value="active">Active</option>
                   <option value="completed">Completed</option>
                 </select>
+              </div>
               </label>
               <p className="mt-2 text-xs text-white/75">
                 {updateProjectState.isLoading ? 'Saving status...' : 'Update the project phase directly from this workspace.'}
@@ -140,18 +142,22 @@ export function ProjectDetailPage() {
           <div className="mt-6 grid gap-4 md:grid-cols-2">
             <label className="flex flex-col gap-2 text-sm font-medium text-[var(--color-text)]">
               <span className="text-sm font-semibold">Status</span>
-              <select className="min-h-12 rounded-2xl border border-[var(--color-border)] bg-white px-4 py-3 text-sm shadow-sm outline-none transition hover:border-[var(--color-primary-soft)] focus:border-[var(--color-primary-mid)] focus:ring-2 focus:ring-[var(--color-primary-soft)]/35" value={filters.status} onChange={(event) => setStatus(event.target.value as typeof filters.status)}>
-                <option value="all">All statuses</option>
-                <option value="todo">To do</option>
-                <option value="in_progress">In progress</option>
-                <option value="done">Done</option>
-              </select>
+              <div className="select-wrapper">
+                <select className="min-h-12 w-full rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] px-4 py-3 text-sm text-[var(--color-text)] shadow-sm outline-none transition hover:border-[var(--color-primary-soft)] focus:border-[var(--color-primary-mid)] focus:ring-2 focus:ring-[var(--color-primary-soft)]/35" value={filters.status} onChange={(event) => setStatus(event.target.value as typeof filters.status)}>
+                  <option value="all">All statuses</option>
+                  <option value="todo">To do</option>
+                  <option value="in_progress">In progress</option>
+                  <option value="done">Done</option>
+                </select>
+              </div>
             </label>
             <label className="flex flex-col gap-2 text-sm font-medium text-[var(--color-text)]">
               <span className="text-sm font-semibold">Assignee</span>
-              <select className="min-h-12 rounded-2xl border border-[var(--color-border)] bg-white px-4 py-3 text-sm shadow-sm outline-none transition hover:border-[var(--color-primary-soft)] focus:border-[var(--color-primary-mid)] focus:ring-2 focus:ring-[var(--color-primary-soft)]/35" value={filters.assignee} onChange={(event) => setAssignee(event.target.value)}>
-                {assignees.map((assignee) => <option key={assignee} value={assignee}>{assignee === 'all' ? 'All assignees' : assignee}</option>)}
-              </select>
+              <div className="select-wrapper">
+                <select className="min-h-12 w-full rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] px-4 py-3 text-sm text-[var(--color-text)] shadow-sm outline-none transition hover:border-[var(--color-primary-soft)] focus:border-[var(--color-primary-mid)] focus:ring-2 focus:ring-[var(--color-primary-soft)]/35" value={filters.assignee} onChange={(event) => setAssignee(event.target.value)}>
+                  {assignees.map((assignee) => <option key={assignee} value={assignee}>{assignee === 'all' ? 'All assignees' : assignee}</option>)}
+                </select>
+              </div>
             </label>
           </div>
         </Card>

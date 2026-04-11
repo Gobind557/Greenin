@@ -33,7 +33,7 @@ export function Sidebar({ isOpen, onDismiss }: SidebarProps) {
   return (
     <aside
       className={cn(
-        "rounded-[28px] border border-[var(--color-border)] bg-[linear-gradient(180deg,rgba(255,255,255,0.98),rgba(246,251,247,0.98))] p-6 shadow-[0_22px_60px_-38px_rgba(37,99,65,0.42)] lg:flex lg:flex-col lg:w-72",
+        "rounded-[28px] border border-[var(--color-border)] bg-[var(--color-card)] p-6 shadow-[0_22px_60px_-38px_rgba(37,99,65,0.42)] lg:flex lg:flex-col lg:w-72",
         isOpen ? "fixed inset-y-0 left-0 z-30 w-[min(85vw,280px)]" : "hidden",
       )}
     >
@@ -52,7 +52,7 @@ export function Sidebar({ isOpen, onDismiss }: SidebarProps) {
           </div>
         </div>
         <button
-          className="rounded-2xl border border-[var(--color-border)] bg-white p-2 text-[var(--color-primary)] lg:hidden"
+          className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] p-2 text-[var(--color-primary)] lg:hidden"
           type="button"
           aria-label="Close navigation"
           onClick={onDismiss}
@@ -71,7 +71,7 @@ export function Sidebar({ isOpen, onDismiss }: SidebarProps) {
               "flex items-center gap-3 rounded-2xl border px-4 py-3 text-sm font-medium transition",
               isActive
                 ? "border-[var(--color-primary)] bg-[var(--color-primary)] text-white shadow-lg shadow-emerald-900/20"
-                : "border-transparent bg-transparent text-[var(--color-muted)] hover:border-[var(--color-border)] hover:bg-white hover:text-[var(--color-text)]",
+                : "border-transparent bg-[var(--color-card)] text-[var(--color-muted)] hover:border-[var(--color-border)] hover:bg-[rgba(255,255,255,0.12)] dark:hover:bg-[rgba(255,255,255,0.08)] hover:text-[var(--color-text)]",
             )}
           >
             <Icon size={18} />

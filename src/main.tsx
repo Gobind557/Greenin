@@ -4,7 +4,10 @@ import { Provider } from 'react-redux'
 
 import { AppRoutes } from './app/routes'
 import { store } from './app/store'
+import { loadInitialTheme } from './lib/theme'
 import './index.css'
+
+loadInitialTheme()
 
 async function enableMocking() {
   if (import.meta.env.DEV) {
